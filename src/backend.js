@@ -140,14 +140,6 @@ export class Backend {
     // Doorbell camera
     still: t => { const id = this.map['camera.front']?.[0], token = this.hass?.states[id]?.attributes.access_token; return token ? this.url(`/api/camera_proxy/${id}?token=${token}&t=${t}`) : '' },
     startLive: async () => { const r = await this.ws({ type: 'camera/stream', entity_id: this.camera(), format: 'hls' }).catch(() => { throw err('The camera did not start') }); return this.url(r.url) },
-    // What the doorbell saw between two moments. Sensors that fire together count as one visit, named after the most telling one.
-    door: async (from, to) => {
-      const kind = Object.fromEntries(SAW.flatMap(k => (this.map['binary_sensor.front_' + k] || []).map(id => [id, k]))); if (!Object.keys(kind).length) return []
-      const past = await this.ws({ type: 'history/history_during_period', start_time: new Date(from).toISOString(), end_time: new Date(to).toISOString(), entity_ids: Object.keys(kind), minimal_response: true, no_attributes: true })
-      const hits = Object.entries(past || {}).flatMap(([id, l]) => l.filter(x => x.s === 'on' && kind[id]).map(x => ({ at: Math.round((x.lc || x.lu) * 1000), kind: kind[id] }))).sort((a, b) => a.at - b.at), out = []
-      for (const h of hits) { const g = out.at(-1); if (g && h.at - g.last < 60000) { g.last = h.at; if (SAW.indexOf(h.kind) < SAW.indexOf(g.kind)) g.kind = h.kind } else out.push({ ...h, last: h.at }) }
-      return out.reverse().slice(0, 200)
-    },
     clipDays: async () => (await this.browse('RES|' + await this.source())).flatMap(c => { const m = /^(\d{4})\/(\d+)\/(\d+)$/.exec(c.title); return m ? [`${m[1]}-${m[2].padStart(2, 0)}-${m[3].padStart(2, 0)}`] : [] }).sort(),
     clips: async day => {
       const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(day || ''); if (!m) throw err('Bad day')
