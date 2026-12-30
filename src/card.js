@@ -33,8 +33,12 @@ class LivingHomeCard extends HTMLElement {
     if (!this.host?.idle?.() || document.hidden) return
     const all = await this._hass.callWS({ type: 'lovelace/resources' }).catch(() => []), mine = all.find(r => r.url.includes('/living-home-card.js'))?.url
     if (!mine) return
-    if (this.loaded && this.loaded !== mine) location.reload()
-    this.loaded ??= mine
+    // What this screen is running. Not simply the first address seen: the update may have been installed before the first check.
+    const now = [...document.scripts].map(x => x.getAttribute('src') || '').find(x => x.includes('/living-home-card.js'))
+    this.loaded ??= now ? new URL(now, location.href).href : new URL(mine, location.href).href
+    const next = new URL(mine, location.href).href; if (this.loaded === next) return
+    if (sessionStorage.getItem('living-home-update') === next) return // tried once already, so never reload in circles
+    sessionStorage.setItem('living-home-update', next); location.reload()
   }
 }
 if (!customElements.get('living-home-card')) customElements.define('living-home-card', LivingHomeCard)
