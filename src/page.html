@@ -241,7 +241,7 @@ const rgbOf=id=>S[id].attributes.rgb_color||[255,183,101],css=c=>`rgb(${c.join()
 const canColor=id=>id.startsWith('light.')&&(!LIVE||!!S[id].attributes.supported_color_modes?.some(m=>/^(hs|xy|rgb)/.test(m)))
 const COLORS=[['Warm','k2700'],['Neutral','k4000'],['Daylight','k6500'],['Red','h0,100'],['Orange','h28,100'],['Green','h125,85'],['Teal','h175,80'],['Blue','h228,90'],['Purple','h275,80'],['Pink','h325,65']]
 const setColor=(id,v)=>callService('light','turn_on',v[0]==='k'?{entity_id:id,color_temp_kelvin:+v.slice(1)}:{entity_id:id,hs_color:v.slice(1).split(',').map(Number)})
-const view={rooms:true,devs:true,out:false,side:true,low:false,full:false};try{Object.assign(view,JSON.parse(localStorage.getItem('living-home-view')))}catch{}
+const view={rooms:true,devs:true,out:false,side:true,low:false,full:false,pop:true};try{Object.assign(view,JSON.parse(localStorage.getItem('living-home-view')))}catch{}
 const keepView=()=>{try{localStorage.setItem('living-home-view',JSON.stringify(view))}catch{}}
 const ui={tab:'home',room:null,live:false,hour:17.2,alert:false,arm:null}
 
@@ -448,14 +448,14 @@ function doing(r){const out=[],l=lightsIn(r).filter(x=>!dead(x)),n=l.filter(isOn
 const glowOf=r=>{const l=lightsIn(r).filter(isOn).sort((a,b)=>(S[b].attributes.brightness||255)-(S[a].attributes.brightness||255))[0];return l?css(rgbOf(l)):''}
 const NAV=[['home','Home'],['rooms','Rooms'],['devices','Devices','bulb'],['cal','Calendar'],...(host.lists||!LIVE?[['lists','Lists']]:[]),...(LIVE?[]:[['sim','Weather','sky']])]
 $('#nav').innerHTML=NAV.map(([k,n,i])=>`<button id="tab-${k}" data-tab="${k}">${I[i||k]}${n}</button>`).join('')
-const TOOLS=[['rooms','Room names','tag'],['devs','Devices','bulb'],['out','Outside','out'],['slide','Slide view','slide'],['low','Low power','leaf'],['full','Full screen','big']]
+const TOOLS=[['rooms','Room names','tag'],['devs','Devices','bulb'],['out','Outside','out'],['slide','Slide view','slide'],['low','Low power','leaf'],['full','Full screen','big'],['pop','Door pop-up','bell']]
 $('#tools').innerHTML=TOOLS.map(([k,n,i])=>`<button id="v-${k}" data-view="${k}">${I[i]}<span>${n}</span></button>`).join('')+`<button id="center" hidden>${I.center}<span>Center view</span></button>`
 $('#nav').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const had=ui.room||ui.moving||free&&t.dataset.tab==='home';ui.moving=false;ui.tab=t.dataset.tab;ui.peek=!['home','cal','lists'].includes(ui.tab);ui.room=ui.arm=ui.color=null;ui.setup=false;if(ui.tab==='cal')openCal();if(ui.tab==='lists')openLists();draw();$('#body').scrollTop=0;if(had)go()})
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('button'),k=b?.dataset.view;if(b?.id==='center'){go();draw();return}if(!k)return;view[k]=!view[k];keepView();if(k==='slide')grip();if(k==='low')power();if(k==='full')host.full(view.full);if(k==='out'){ui.room=null;ui.moving=false;ui.setup=false;go()}draw()})
 $('#chips').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if('door'in d)openDoor();else if('nest'in d)openNest();else if(d.room)open(d.room);else $('#tab-'+d.tab).click()})
 const at=id=>`room="${ROOMS.find(r=>r.ents.includes(id))?.id||''}"`
 function chrome(){document.body.classList.toggle('moving',!!ui.moving);sidePanel();document.body.classList.toggle('cal',['cal','lists'].includes(ui.tab)&&!ui.room);document.body.classList.toggle('lists',ui.tab==='lists'&&!ui.room);if(ui.tab==='cal')drawCal();if(ui.tab==='lists')drawLists();else closeLists()
- $('#center').hidden=!free;$('#hud').hidden=!!ui.room&&innerWidth<820
+ $('#center').hidden=!free;$('#v-pop').hidden=gone('camera.front');$('#hud').hidden=!!ui.room&&innerWidth<820
  for(const [k] of NAV)$('#tab-'+k).setAttribute('aria-pressed',ui.tab===k&&!ui.room);for(const [k] of TOOLS)$('#v-'+k).setAttribute('aria-pressed',k==='out'?view.out&&!ui.room:view[k])
  const c=[],n=Object.keys(S).filter(x=>x.startsWith('light.')&&!gone(x)&&isOn(x)).length,add=(i,col,t,to)=>c.push(`<button data-${to}><span style="color:${col}">${I[i]}</span>${t}</button>`)
  add('bulb',n?'var(--glow)':'var(--soft)',n===1?'1 light':n+' lights','tab="devices"')
@@ -522,13 +522,13 @@ function doorView(){const p='binary_sensor.front_person',has=id=>!gone(id)&&!dea
  ${flip('switch.front_record','Record now','Records until you turn it off')}${row('lock.front_door')}${LIVE?'':row(p)}
  ${LIVE?`<h3>Activity</h3>${dayBar()}${noClips&&Array.isArray(past)?'<p class="note">The recordings could not be loaded.</p>':''}${past==='error'?'<p class="note">The activity list could not be loaded.</p>':!past?'<p class="note">Loading…</p>':past.length?past.map(seenRow).join(''):'<p class="note">Nothing seen that day.</p>'}`:''}`}
 // Live picture. It sits outside the panel so redrawing the panel never interrupts it.
-let watching=0,clipOn='',player=null,photos=0,nap=0
+let popped=0,popOff=0,hush=false,seenAt=0,watching=0,clipOn='',player=null,photos=0,nap=0
 const vid=$('#cam video'),pic=$('#cam img'),camSay=t=>$('#camsay').textContent=t
 function halt(){clearInterval(photos);clearTimeout(nap);photos=0;player?.destroy();player=null;vid.pause();vid.removeAttribute('src');vid.load()}
-function shut(){halt();watching=0;clipOn='';$('#cam').hidden=true;$('#cam').className='';if(ui.tab==='door')redraw()}
+function shut(){halt();watching=popped=0;clearTimeout(popOff);popOff=0;clipOn='';$('#cam').hidden=true;$('#cam').className='';if(ui.tab==='door')redraw()}
 function snaps(me){if(me!==watching||photos)return;halt();vid.hidden=true;pic.hidden=false;$('#cam').classList.remove('nap');camSay('Photos only, live video did not start');const next=()=>{const i=new Image();i.onload=()=>{if(me===watching)pic.src=i.src};i.src=host.api.still(Date.now())};next();photos=setInterval(next,2500);rest(me)}
 function rest(me){clearTimeout(nap);nap=setTimeout(()=>{if(me!==watching)return;halt();$('#cam').classList.add('nap');camSay('Paused to save the doorbell battery')},180000)}
-async function watch(clip){if(gone('camera.front'))return;halt();clipOn=clip?.id||'';vid.controls=!!clip;$('#camname').textContent=clip?`${clip.label}, ${dayName(dayOf(new Date(clip.at)))} ${clock(clip.at)}`:'Front door';const me=watching=Date.now(),box=$('#cam');box.hidden=false;box.classList.remove('nap');$('#ring').hidden=true;vid.hidden=false;vid.muted=true;mute();pic.hidden=false;if(clip)host.api.thumb(clip.id).then(u=>{if(me===watching)pic.src=u}).catch(()=>{});else pic.src=host.api.still(me);camSay(clip?'Loading recording…':'Connecting…');if(ui.tab==='door')redraw()
+async function watch(clip){if(gone('camera.front'))return;halt();popped=0;clearTimeout(popOff);popOff=0;clipOn=clip?.id||'';vid.controls=!!clip;$('#camname').textContent=clip?`${clip.label}, ${dayName(dayOf(new Date(clip.at)))} ${clock(clip.at)}`:'Front door';const me=watching=Date.now(),box=$('#cam');box.hidden=false;box.classList.remove('nap');$('#ring').hidden=true;vid.hidden=false;vid.muted=true;mute();pic.hidden=false;if(clip)host.api.thumb(clip.id).then(u=>{if(me===watching)pic.src=u}).catch(()=>{});else pic.src=host.api.still(me);camSay(clip?'Loading recording…':'Connecting…');if(ui.tab==='door')redraw()
  const late=setTimeout(()=>fail(),clip?40000:25000),fail=t=>{clearTimeout(late);if(!clip)return snaps(me);if(me!==watching)return;halt();pic.hidden=false;vid.hidden=true;camSay(typeof t==='string'&&t||'This recording could not be played')}
  vid.onplaying=()=>{if(me!==watching)return;clearTimeout(late);pic.hidden=true;camSay(clip?'Recording':'Live');if(!clip)rest(me)}
  try{const src=clip?await host.api.startClip(clip.id):await host.api.startLive()
@@ -541,9 +541,21 @@ async function watch(clip){if(gone('camera.front'))return;halt();clipOn=clip?.id
  catch(e){if(me===watching)fail(e?.message);else clearTimeout(late)}}
 function mute(){const b=$('#camsound');b.innerHTML=vid.muted?I.mute:I.sound;b.setAttribute('aria-label',vid.muted?'Turn sound on':'Turn sound off')}
 $('#fold').innerHTML=I.next;$('#camsize').innerHTML=I.big;$('#camclose').innerHTML=I.close;$('#ringclose').innerHTML=I.close;mute()
-$('#camsound').onclick=()=>{vid.muted=!vid.muted;mute()};$('#camsize').onclick=()=>$('#cam').classList.toggle('big');$('#camclose').onclick=shut;$('#camagain').onclick=()=>watch();vid.onvolumechange=mute;vid.onended=()=>{if(clipOn)camSay('Finished')}
+$('#camsound').onclick=()=>{popped=0;vid.muted=!vid.muted;mute()};$('#camsize').onclick=()=>{popped=0;$('#cam').classList.toggle('big')};$('#camclose').onclick=()=>{hush=!!popped;shut()};$('#camagain').onclick=()=>watch();vid.onvolumechange=mute;vid.onended=()=>{if(clipOn)camSay('Finished')}
 $('#ringsee').onclick=()=>{openDoor();watch()};$('#ringclose').onclick=()=>$('#ring').hidden=true
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&watching)shut()})
+// The camera opens by itself when the doorbell sees a person or package, and closes half a minute after they are gone.
+// Turning on sound or making it bigger keeps it open. Closing it keeps it closed until the door has been quiet for two minutes.
+const VISIT=[['front_ring','Someone rang the doorbell'],['front_package','Package at the door'],['front_person','Someone is at the door']],visit={},rank=t=>9-VISIT.findIndex(v=>v[1]===t)
+// Runs as each change arrives, not when the screen redraws, so a half-second signal is never missed.
+function visitors(){let any=false,fresh='';for(const [k,t] of VISIT){const now=S['binary_sensor.'+k]?.state;if(now==='on'){any=true;if(visit[k]==='off')fresh||=t}visit[k]=now}
+ const quiet=Date.now()-seenAt>120000;if(any||visit.any)seenAt=Date.now();visit.any=any
+ if(popped){if(any){clearTimeout(popOff);popOff=0}if(fresh&&popped<rank(fresh)){popped=rank(fresh);$('#camname').textContent=fresh}
+  if(!any&&!popOff)leave();return}
+ if(!fresh||fresh===VISIT[0][1])return;if(quiet)hush=false
+ if(hush||!view.pop||watching||document.hidden||ui.moving||ui.setup||gone('camera.front')||dead('camera.front'))return
+ setTimeout(()=>{if(watching)return;undim();watch();popped=rank(fresh);$('#camname').textContent=fresh;if(!visit.any)leave()})}
+const leave=()=>popOff=setTimeout(()=>{if(popped)shut()},30000)
 let rang=false,ringOff=0,near=false
 function readRing(){const on=!gone('binary_sensor.front_ring')&&isOn('binary_sensor.front_ring');if(on&&!rang&&!watching){$('#ring').hidden=false;$('#ringsee').hidden=gone('camera.front');clearTimeout(ringOff);ringOff=setTimeout(()=>$('#ring').hidden=true,60000)}const p='binary_sensor.front_person',here=!gone(p)&&isOn(p);if((on!==rang||here!==near)&&ui.tab==='door'){setTimeout(()=>ui.tab==='door'&&loadDoor(),2000);setTimeout(()=>ui.tab==='door'&&loadDoor(),30000)}rang=on;near=here}
 // Calendar: the month fills the space where the house is, the chosen day is listed in the panel. View only.
@@ -798,7 +810,7 @@ function receive(slot,e){server[slot]=e;const old=S[slot]?.attributes||{};S[slot
  if(slot==='sun.sun')for(const [k,a] of [['r','next_rising'],['s','next_setting']]){const d=new Date(e.attributes[a]);if(!isNaN(d))rise[k]=d.getHours()+d.getMinutes()/60}}
 if(LIVE){say('Connecting to Home Assistant…')
  addEventListener('pointerdown',e=>dragging=e.target.type==='range',true);for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{if(dragging){dragging=false;setTimeout(redraw,600)}},true)
- host.listen(d=>{if(d.states){net.online=d.online;net.canOpen=d.canOpen;net.movie=d.movie;net.skip=d.skip;net.buttons=d.buttons||[];{const at={...d.at};if(held){delete at[held];if(net.at[held])at[held]=net.at[held]}net.at=at;settle()}for(const [k] of SPOT)if(!(k in d.states)&&!gone(k)){S[k]={...S[k],state:'unavailable',missing:true};delete server[k]}for(const k in d.states)receive(k,d.states[k]);say(d.online?'':'Home Assistant is offline. Reconnecting…')}else receive(d.slot,d);redraw()})
+ host.listen(d=>{if(d.states){net.online=d.online;net.canOpen=d.canOpen;net.movie=d.movie;net.skip=d.skip;net.buttons=d.buttons||[];{const at={...d.at};if(held){delete at[held];if(net.at[held])at[held]=net.at[held]}net.at=at;settle()}for(const [k] of SPOT)if(!(k in d.states)&&!gone(k)){S[k]={...S[k],state:'unavailable',missing:true};delete server[k]}for(const k in d.states)receive(k,d.states[k]);say(d.online?'':'Home Assistant is offline. Reconnecting…')}else receive(d.slot,d);visitors();redraw()})
 }
 if(view.full)host.full(true)
 host.idle=()=>!watching&&!ui.moving&&!ui.setup&&!li.pick&&Date.now()-touched>60000

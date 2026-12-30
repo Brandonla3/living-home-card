@@ -48,6 +48,8 @@ Everything about your home goes in the card's own settings, which stay in your H
 | `lists` | Turns on the Lists page. `todo` and `shopping` are to-do list entities, `inventories` is `true` or a list of names in the order to show them, and `history_days` is how far back Done goes (90 if left out). Leave out any part you do not want. |
 | `allow_unlock_and_open` | Set to `true` to allow unlocking doors and opening the garage. Off by default. |
 
+The camera can open by itself when the doorbell sees a person or package. The **Door pop-up** button turns that on or off for each screen.
+
 Recordings need a Reolink doorbell or camera. Repeating tasks and their history need a list made by the Home Tasks integration, and inventories need the Simple Inventory integration. Any other Home Assistant to-do list works too, without repeats.
 
 ## Good to know
