@@ -22,7 +22,7 @@ class LivingHomeCard extends HTMLElement {
     frame.title = 'Living Home'; frame.allow = 'autoplay; fullscreen'
     if (live) { this.backend = new Backend(this.config, house); if (this._hass) this.backend.update(this._hass) }
     // The page runs in its own frame so its styles and Home Assistant's never mix. This is all it can reach.
-    this.host = frame.home = { live, house, api: this.backend?.api, listen: fn => this.backend.listen(fn), full: on => this.toggleAttribute('full', on) }
+    this.host = frame.home = { live, house, api: this.backend?.api, lists: this.backend && listsApi(this.backend), listen: fn => this.backend.listen(fn), full: on => this.toggleAttribute('full', on) }
     frame.srcdoc = PAGE; root.innerHTML = `<style>${css}</style>`; root.append(frame)
     if (live) this.timer = setInterval(() => this.fresh(), 60000)
   }

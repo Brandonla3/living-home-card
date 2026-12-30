@@ -1,6 +1,6 @@
 # Living Home
 
-A 3D home dashboard card for Home Assistant: lights, thermostat, doorbell camera and recordings, calendars, weather and a house you can turn, slide and look at from outside.
+A 3D home dashboard card for Home Assistant: lights, thermostat, doorbell camera and recordings, calendars, to-do and shopping lists, inventories, weather and a house you can turn, slide and look at from outside.
 
 Without settings it shows a made-up sample house.
 
@@ -22,6 +22,7 @@ This repository is not meant to hold anything about a real home. These belong in
 - Device names, entity IDs and where devices sit
 - Scenes, automations and their settings
 - Calendars and events
+- Lists, finished tasks and what is in your inventories
 - Camera video, recordings and doorbell history
 - Location and weather station
 - Passwords, tokens and network addresses
@@ -44,9 +45,10 @@ Everything about your home goes in the card's own settings, which stay in your H
 | `slots` | Which of your devices fills each spot, such as `light.kitchen_1` |
 | `names`, `calendars` | What the screen calls things |
 | `movie`, `all_on_except`, `buttons` | How the scenes and one-tap buttons behave |
+| `lists` | Turns on the Lists page. `todo` and `shopping` are to-do list entities, `inventories` is `true` or a list of names in the order to show them, and `history_days` is how far back Done goes (90 if left out). Leave out any part you do not want. |
 | `allow_unlock_and_open` | Set to `true` to allow unlocking doors and opening the garage. Off by default. |
 
-Recordings need a Reolink doorbell or camera.
+Recordings need a Reolink doorbell or camera. Repeating tasks and their history need a list made by the Home Tasks integration, and inventories need the Simple Inventory integration. Any other Home Assistant to-do list works too, without repeats.
 
 ## Good to know
 
