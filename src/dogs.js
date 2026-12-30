@@ -68,16 +68,17 @@ export function buildDog(T, look) {
     if (L.ruff && z > .43 && z < .56 && y > .08) o.copy(tone(L.ruff)) })
   const trunkParts = [trunk]; if (L.collar) trunkParts.push(flat(new T.TorusGeometry(.083 + F * .03, .013, 8, 24).rotateX(Math.PI / 2 - .72).translate(0, .235, .555), tone(L.collar)))
   put(join(trunkParts), body, 0, 0, 0)
-  // head
+  // head. snout: how far the muzzle reaches, snoutWidth: how round its end is
+  const SZ = L.snout ?? .2, SR = L.snoutWidth ?? .037
   head.scale.setScalar(L.head ?? 1.3); head.position.set(0, .3, .62); body.add(head)
-  const face = paint(skin([0, .03, .05], [[[0, .035, .02], [0, .03, .05], .092, .085], [[0, -.002, .08], [0, -.012, .2], .056, .037], [[-.04, 0, .03], [.04, 0, .03], .06, .06]], 40, 28, F * .04), (o, x, y, z) => {
+  const face = paint(skin([0, .03, .05], [[[0, .035, .02], [0, .03, .05], .092, .085], [[0, -.002, .08], [0, -.012, SZ], .056, SR], [[-.04, 0, .03], [.04, 0, .03], .06, .06]], 40, 28, F * .04), (o, x, y, z) => {
     const ax = Math.abs(x); L.headCoat ? o.set(L.headCoat) : spots(o, x + 3, y, z)
     if (tan && ((ax > .03 && y < .028 && z < .17) || Math.hypot(ax - .036, y - .088, z - .098) < .021)) o.copy(tan)
     if (blaze && ax < (L.blazeWidth ?? .018) + Math.max(0, z - .1) * .22 && z > -.01) o.copy(blaze)
     if (muzzle && z > (L.muzzleFrom ?? .135) - noise(x * 30, y * 30, 2) * .02 - (y < 0 ? .03 : 0)) fleck(o.copy(muzzle), x, y, z)
     if (chest && y < -.045 && z < .12) o.copy(chest)
     if (z > .12 && y < -.026 && y > -.034 && ax < .04) o.lerp(ink, .8) })
-  const bits = [face, flat(new T.SphereGeometry(.021, 14, 10).scale(1.15, .85, .8).translate(0, .012, .235), L.nose ? tone(L.nose) : ink)]
+  const bits = [face, flat(new T.SphereGeometry(.021, 14, 10).scale(1.15, .85, .8).translate(0, .012 + (SR - .037) * .5, SZ + SR - .002), L.nose ? tone(L.nose) : ink)]
   for (const s of [-1, 1]) { bits.push(flat(new T.SphereGeometry(.0205, 10, 7).translate(s * .042, .055, .11), ink), flat(new T.SphereGeometry(.0165, 10, 7).translate(s * .0435, .056, .1175), tone(L.eyes[s < 0 ? 1 : 0])), flat(new T.SphereGeometry(.0098, 8, 6).translate(s * .045, .057, .1262), ink), flat(new T.SphereGeometry(.0035, 6, 5).translate(s * .042, .063, .1345), tone('#ffffff')))
     const e = L.earSize, inner = (o, x, y, z) => { o.copy(ear || base); if (z > .006 && L.ears !== 'flop') o.lerp(pink, .55) }
     if (L.ears === 'flop') { const a = new T.SphereGeometry(1, 16, 14).scale(.02 + F * .008, .068 * e, .042 * e), p = a.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + s * (.018 - y * y * 5)) } a.computeVertexNormals(); bits.push(paint(a, inner).rotateZ(s * .3).translate(s * .088, .058, .012)) }
