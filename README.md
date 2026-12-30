@@ -19,6 +19,7 @@ Everything in this repository can be seen and copied by anyone:
 This repository is not meant to hold anything about a real home. These belong in the settings of your own Home Assistant:
 
 - Floor plan, rooms and furniture
+- Pets and what they look like
 - Device names, entity IDs and where devices sit
 - Scenes, automations and their settings
 - Calendars and events
@@ -27,7 +28,7 @@ This repository is not meant to hold anything about a real home. These belong in
 - Location and weather station
 - Passwords, tokens and network addresses
 
-Any house, room or device that appears in this code is a made-up sample. If you open an issue, please leave out your own private details, because issues are public too.
+Any house, room, pet or device that appears in this code is a made-up sample. If you open an issue, please leave out your own private details, because issues are public too.
 
 ## Install
 
@@ -42,6 +43,8 @@ Everything about your home goes in the card's own settings, which stay in your H
 | Setting | What it holds |
 |---|---|
 | `house` | Rooms, walls, furniture and yard. `src/sample.js` shows the format. |
+| `house.dogs` | Optional. Dogs that wander the house: colors, size, ears and fluff for each one. They keep out of the garage, and in low power they rest and change places every hour. `src/dogs.js` lists the choices. |
+| `house.naps` | Optional. Couches and beds the dogs may sleep on, each as `[x, z, height in meters, direction in degrees]`. |
 | `slots` | Which of your devices fills each spot, such as `light.kitchen_1` |
 | `names`, `calendars` | What the screen calls things |
 | `movie`, `all_on_except`, `buttons` | How the scenes and one-tap buttons behave |

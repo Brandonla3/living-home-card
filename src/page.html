@@ -196,6 +196,7 @@ addEventListener('error',()=>{const l=document.querySelector('#load p');if(l)l.t
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+/*DOGS*/
 
 /* ---------- 1. HOUSE. Comes from the card's settings in Home Assistant, or from the sample house. In feet: x = right, z = toward the street. ---------- */
 const host=window.frameElement.home,HOME=host.house,f=.3048
@@ -320,7 +321,8 @@ const leaf=cover(new T.MeshStandardMaterial({color:'#5b8047',roughness:1,flatSha
 const porch=new T.MeshStandardMaterial({color:'#fff1d0',emissive:'#ffc46b',emissiveIntensity:0}),dark='#4a3530'
 const paints=(HOME.paints||[]).map(p=>typeof p==='string'?{'@leaf':leaf,'@leaf2':leaf2,'@bark':bark,'@porch':porch,'@glass':glass}[p]||mat(p):p[2]?cover(new T.MeshStandardMaterial({color:p[0],...p[1]}),p[2]):mat(p[0],p[1]))
 const SHAPE={b:(w,h,d,r)=>new RoundedBoxGeometry(w,h,d,2,r),x:(w,h,d)=>new T.BoxGeometry(w,h,d),c:(a,b,h)=>new T.CylinderGeometry(a,b,h,24),i:(r,n)=>new T.IcosahedronGeometry(r,n),s:r=>new T.SphereGeometry(r,12,8),n:(r,h)=>new T.ConeGeometry(r,h,12),e:(depth,pts)=>new T.ExtrudeGeometry(new T.Shape(pts.map(p=>new T.Vector2(...p))),{depth,bevelEnabled:false})}
-for(const [p,[k,...a],x,y,z,rx,ry,rz] of HOME.decor||[]){const o=mesh(SHAPE[k](...a),paints[p],x,y,z);if(rx!==undefined)o.rotation.set(rx,ry,rz);if(paints[p].transparent)o.castShadow=false}
+const stuff=[] // furniture a dog has to walk around, in feet
+for(const [p,[k,...a],x,y,z,rx,ry,rz] of HOME.decor||[]){const o=mesh(SHAPE[k](...a),paints[p],x,y,z);if(rx!==undefined)o.rotation.set(rx,ry,rz);if(paints[p].transparent)o.castShadow=false;const b=new T.Box3().setFromObject(o);if(b.min.y<.8&&b.max.y>.2)stuff.push([b.min.x/f,b.min.z/f,b.max.x/f,b.max.z/f])}
 for(const [x,z,s,k] of HOME.trees||[]){const g=pivot(x*f,z*f);g.scale.setScalar(s);cyl(0,-.1,0,.16,1.5,bark,.1,g)
  for(const [a,b,c,r] of [[0,2.1,0,.95],[.5,1.6,.3,.65],[-.5,1.7,-.2,.7]])mesh(new T.IcosahedronGeometry(r,1),k?leaf2:leaf,a,b,c,g);trees.push(g)}
 const tvC=document.createElement('canvas');tvC.width=256;tvC.height=144;const tvT=new T.CanvasTexture(tvC);tvT.colorSpace=T.SRGBColorSpace
@@ -337,6 +339,9 @@ for(const [id,[xf,zf]] of Object.entries(LAMPS)){const x=xf*f,z=zf*f;const low=i
  const stand=low&&cyl(x,.58,z,.05,.25,dark)
  const big=new T.Mesh(new T.SphereGeometry(.45,8,6),new T.MeshBasicMaterial({visible:false}));big.position.copy(o.position);big.userData.light=id;scene.add(big);hits.push(big)
  const l=new T.PointLight('#ffb765',0,id==='light.living'?8:6,1.7);l.position.set(x,y+.05,o.position.z+(0));scene.add(l);lamps[id]={m,l,o,big,stand,y,v:0}}
+
+// Dogs: they walk from room to room and nap on the furniture listed in the settings, but stay out of the garage. In low power they rest, and change places every hour.
+const dogs=HOME.dogs?.length?pack(T,scene,HOME.dogs,walkway(HOME,stuff,ROOMS.filter(r=>r.ents.some(e=>e.startsWith('cover.'))).map(r=>r.id)),{naps:HOME.naps}):null
 
 // Where each device sits, in feet. Dragging one in Move mode replaces its place here. Things on walls snap to a solid piece of the nearest wall and face the side they were dropped on.
 const BASE={...LAMPS,...HOME.fixed},NESTS=Object.keys(BASE).filter(id=>id.startsWith('climate.')),bits={'media_player.living_tv':tvG},faces={};tvG.visible='media_player.living_tv'in BASE
@@ -795,6 +800,7 @@ function frame(){let most=.05
  const go_=S['cover.garage'].state==='open'||S['cover.garage'].state==='opening'?1:0;gar.userData.v=(gar.userData.v??0)+(go_-(gar.userData.v??0))*k;gar.children.forEach((o,i)=>{o.scale.y=Math.max(.02,1-gar.userData.v);o.position.y=.08+1.4*gar.userData.v+(i*.35+.165)*(1-gar.userData.v)})
  for(const r of ROOMS){const m=r.ents.find(x=>x.endsWith('_motion')),g=rings[r.id],on=m&&S[m].state==='on';g.visible=!!on;if(on){const p=still?.6:(tm*.5)%1;g.scale.setScalar(.4+p*1.5);g.material.opacity=(1-p)*.75}
   floors[r.id].emissive.set(ui.room===r.id?'#2a1a10':'#000')}
+ dogs?.update(dt,still||view.low,T.MathUtils.clamp(cam.position.distanceTo(ctl.target)/20,1,1.5)) // larger from far away, so they can still be seen
  tvL.intensity=tvOn()?2.4+Math.sin(tm*7)*.4:0
  if(tm-tvAt>.1){tvAt=tm;paintTv(still?0:tm)}if((ui.live||LIVE)&&tm-hudAt>5){hudAt=tm;hud()}
  if(edge.r!==inset.r||edge.b!==inset.b){const z=1-Math.exp(-dt*7);for(const x of['r','b']){edge[x]+=(inset[x]-edge[x])*z;if(Math.abs(inset[x]-edge[x])<.5)edge[x]=inset[x]}aim()}
