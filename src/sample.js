@@ -18,7 +18,7 @@ export const SAMPLE = {
   main: 'kitchen', spill: {}, yard: [6.7, 5.5, 15], view: [6.7, .6, 5.2, .72],
   slabs: [['drive', [[16, 36], [21, 36], [23, 64], [15, 64]], -.06, .05], ['base', [[0, 0], [44, 0], [44, 36], [0, 36]], -.05, .1]], planks: [[0, 16, 24, 36], [30, 0, 44, 16]],
   roofs: [[0, 0, 44, 36], [6, 14, 30, 38, 1]], doors: { front: [17.1, 36] }, fans: [['fan.bed', 10, 8]], trees: [[-10, 8, 1.2, 0], [54, 30, 1.3, 1], [30, -11, 1.4, 0]],
-  dogs: [{ coat: '#c08a4a', chest: '#ead9bd', legs: '#d9b27c', fluff: .6, collar: '#3f6fa8', tongue: true }, { size: .8, seed: 4, coat: '#e9e4da', patch: '#7a5a3a', ears: 'up' }], naps: [[19, 26, .48, 0], [6, 8, .62, 0]],
+  dogs: [{ coat: '#c08a4a', chest: '#ead9bd', legs: '#d9b27c', fluff: .6, collar: '#3f6fa8', tongue: true }, { size: .8, seed: 4, coat: '#e9e4da', patch: '#7a5a3a', ears: 'up' }, { kind: 'cat', size: .6, coat: '#c98f4e', stripes: '#8f5a28', lazy: 5, rooms: ['living', 'kitchen'] }], naps: [[19, 26, .48, 0], [6, 8, .62, 0]],
   paints: ['#ffffff', '#8c9aa5', '#a0744a', '#5d6f78', '#e9e4da', '#25262b', '@leaf'],
   decor: [box(4, 12, 26, 2.6, .02, 2.8, .1), box(3, 19, 26, .9, .4, 2.4), box(3, 20.2, 26, .25, .8, 2.4), box(2, 13, 26, .7, .34, 1.2), box(0, 1.2, 26, .45, .5, 2.6),
     box(0, 42.5, 26, .65, .85, 4.6), box(0, 33, 26, .9, .85, 2.2), box(2, 33, 26, 1, .05, 2.3, .93), box(5, 42.5, 21, .6, .04, .6, .93), box(1, 42.4, 33.500, .75, 1.4, .8),

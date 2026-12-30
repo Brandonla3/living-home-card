@@ -13,7 +13,7 @@ test('dogs only stand inside rooms they may enter, off the furniture', () => {
 test('a dog walks from the bedroom to the study through the doors', () => {
   const from = way.spots.find(p => room(...p) === 'bed'), to = way.spots.find(p => room(...p) === 'study'), path = way.route(from, to), rooms = []
   walk(from, path, (x, z) => { assert.ok(way.free(x, z), `${x},${z} is inside a wall or furniture`); const r = room(x, z); if (r && rooms.at(-1) !== r) rooms.push(r) })
-  assert.deepEqual(path.at(-1), to); assert.deepEqual(rooms, ['bed', 'living', 'kitchen', 'study'])
+  assert.deepEqual(path.at(-1), to.slice(0, 2)); assert.deepEqual(rooms, ['bed', 'living', 'kitchen', 'study'])
 })
 test('a dog goes around one that is resting', () => {
   const near = p => way.spots.reduce((a, b) => Math.hypot(a[0] - p[0], a[1] - p[1]) < Math.hypot(b[0] - p[0], b[1] - p[1]) ? a : b), a = near([28, 20]), b = near([40, 32]), nap = [34, 26]
@@ -28,4 +28,10 @@ test('the pack walks, naps on the furniture, comes back down, and rests when cal
     const naps = p.dogs.filter(d => d.bed).map(d => d.bed); assert.equal(new Set(naps).size, naps.length) }
   assert.ok(up > 3 && down > 3 && moved > 1000, `${up} ${down} ${moved}`)
   p.update(.05, true); const at = () => JSON.stringify(p.dogs.map(d => [d.x, d.z])), a = at(); for (let i = 0; i < 100; i++) p.update(1, true); assert.equal(at(), a); h = 2; p.update(1, true); assert.notEqual(at(), a)
+})
+test('a lazy cat stops only in its own rooms and walks less than a dog', async () => {
+  const { pack } = await import('../src/dogs.js'), any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : k === 'count' ? 0 : k === 'array' ? [] : any(), set: () => true, apply: () => any(), construct: () => any() })
+  const p = pack(any(), any(), [{}, { kind: 'cat', lazy: 6, rooms: ['study', 'bed'] }], way, { naps: [[11, 22, .5, 0], [6, 8, .6, 0]], hour: () => 1 }), steps = [0, 0], seen = new Set()
+  for (let i = 0; i < 3600 * 40; i++) { p.update(.05, false); p.dogs.forEach((d, n) => { if (d.way) steps[n]++ }); const c = p.dogs[1]; if (!c.way && !c.hop) seen.add(c.bed ? way.roomOf(c.bed.x, c.bed.z) : way.roomOf(c.x, c.z)) }
+  assert.deepEqual([...seen].sort(), ['bed', 'study']); assert.ok(steps[1] > 0 && steps[1] < steps[0] / 2, steps.join())
 })

@@ -43,7 +43,7 @@ Everything about your home goes in the card's own settings, which stay in your H
 | Setting | What it holds |
 |---|---|
 | `house` | Rooms, walls, furniture and yard. `src/sample.js` shows the format. |
-| `house.dogs` | Optional. Dogs that wander the house: colors, size, ears and fluff for each one. They keep out of the garage, and in low power they rest and change places every hour. `src/dogs.js` lists the choices. |
+| `house.dogs` | Optional. Dogs that wander the house: colors, size, ears and fluff for each one. `kind: cat` makes a cat, `rooms` lists the only rooms it stops in, and `lazy` makes it rest longer. They keep out of the garage, and in low power they rest and change places every hour. `src/dogs.js` lists the choices. |
 | `house.naps` | Optional. Couches and beds the dogs may sleep on, each as `[x, z, height in meters, direction in degrees]`. |
 | `slots` | Which of your devices fills each spot, such as `light.kitchen_1` |
 | `names`, `calendars` | What the screen calls things |
