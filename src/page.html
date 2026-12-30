@@ -218,12 +218,12 @@ const net={at:{},online:false,canOpen:!LIVE,buttons:LIVE?[]:HOME.buttons||[]},se
 if(LIVE)for(const id in S)S[id]={entity_id:id,state:'unavailable',missing:true,attributes:{...S[id].attributes}}
 const gone=id=>!S[id]||S[id].missing,esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`)
 async function post(slot,service,data){try{await host.api.call({slot,service,data})}
- catch(e){say(e.message||'Home Assistant did not accept that');if(server[slot])receive(slot,server[slot]);redraw()}}
+ catch(e){if(tvAsk[slot])tvAsk[slot].wait=false;say(e.message||'Home Assistant did not accept that');if(server[slot])receive(slot,server[slot]);redraw()}}
 function callService(domain,service,data){ // the demo changes its own copy; live mode also sends it to Home Assistant
  const e=S[data.entity_id],a=e.attributes
  if(LIVE){if(e.missing||e.state==='unavailable')return
   const {entity_id:slot,...rest}=data,k=slot+service;if(service==='set_hvac_mode'){clearTimeout(sending[slot+'set_temperature']?.t);delete sending[slot+'set_temperature']}if(service==='turn_off'){clearTimeout(sending[slot+'turn_on']?.t);delete sending[slot+'turn_on']}const was=sending[k]?.data||{};clearTimeout(sending[k]?.t);if(rest.hs_color)delete was.color_temp_kelvin;if(rest.color_temp_kelvin)delete was.hs_color;const all={...was,...rest};sending[k]={data:all,t:setTimeout(()=>{delete sending[k];post(slot,service,all)},Object.keys(rest).length?250:0)}
-  if(domain==='lock'||domain==='cover')return} // locks and doors only change on screen once Home Assistant confirms
+  if(domain==='lock'||domain==='cover'||domain==='media_player'&&service.startsWith('turn_'))return} // locks, doors and TV power only change on screen once Home Assistant confirms
  if(service==='toggle')e.state=FLIP[e.state]
  if(service==='turn_on'){e.state='on';if(data.brightness)a.brightness=data.brightness;if(data.hs_color){a.hs_color=data.hs_color;a.rgb_color=hsRgb(...data.hs_color)}if(data.color_temp_kelvin){delete a.hs_color;a.rgb_color=whiteRgb(data.color_temp_kelvin)}}
  if(service==='turn_off')e.state='off'
@@ -669,6 +669,11 @@ const grips=Object.keys(BASE).map(id=>{const el=document.createElement('button')
  let later;el.onkeydown=e=>{const s={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key];if(!s)return;e.preventDefault();if(!later){was=net.at[id];moved=false}ui.grip=id;to(placed[id].x+s[0],placed[id].z+s[1]);clearTimeout(later);later=setTimeout(()=>{later=0;save()},700)}
  return{id,el,p:new T.Vector3()}})
 const name=id=>esc(S[id].attributes.friendly_name),cap1=t=>esc(String(t).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())),rt=r=>{if(!LIVE)return r.temp+'°';const v=parseFloat(S['temp.'+r.id]?.state);return isNaN(v)?'':Math.round(v)+'°'},sw=(id,on,l)=>`<button class="sw" id="sw-${id}" role="switch" aria-checked="${on}" aria-label="${l}" data-toggle="${id}"><i></i></button>`
+// TV power. A TV takes several seconds to answer, so the row says what was asked for until Home Assistant confirms it, and says so if nothing happens.
+const tvAsk={},tvOff=id=>['off','standby'].includes(S[id].state)
+const tvSays=id=>{const q=tvAsk[id],e=S[id],a=e.attributes,off=tvOff(id);if(q&&off!==q.on){clearTimeout(q.t);delete tvAsk[id]}else if(q)return q.wait?`Turning ${q.on?'on':'off'}…`:`The TV did not turn ${q.on?'on':'off'}`
+ return cap1(e.state)+(a.media_title||a.app_name?': '+esc(a.media_title||a.app_name):'')}
+function tvPower(id){if(tvAsk[id]?.wait)return;const on=tvOff(id);if(LIVE)tvAsk[id]={on,wait:true,t:setTimeout(()=>{if(tvAsk[id]){tvAsk[id].wait=false;redraw()}},30000)};callService('media_player',on?'turn_on':'turn_off',{entity_id:id})}
 function row(id){const e=S[id],a=e.attributes,d=id.split('.')[0]
  if(e.missing)return''
  if(['unavailable','unknown'].includes(e.state))return`<div class="row"><b>${name(id)}</b> <small>Not responding</small></div>`
@@ -678,7 +683,7 @@ function row(id){const e=S[id],a=e.attributes,d=id.split('.')[0]
  if(d==='climate')return nestCard(id)
  if(d==='lock'){const L=e.state==='locked';return`<div class="row top"><div><b>${name(id)}</b><small>${cap1(e.state)}</small></div><button ${L&&!net.canOpen?'hidden':''} data-lock="${id}" class="${ui.arm===id||!L?'go':''}">${!L?'Lock':ui.arm===id?'Tap again to unlock':'Unlock'}</button></div>`}
  if(d==='cover'){const c=e.state==='closed';return`<div class="row top"><div><b>${name(id)}</b><small>${cap1(e.state)}</small></div><button ${c&&!net.canOpen?'hidden':''} data-cover="${id}" class="${ui.arm===id||!c?'go':''}">${!c?'Close':ui.arm===id?'Tap again to open':'Open'}</button></div>`}
- if(d==='media_player')return`<div class="row"><div class="top"><div><b>${name(id)}</b><small>${cap1(e.state)}${a.media_title||a.app_name?': '+esc(a.media_title||a.app_name):''}</small></div><button data-play="${id}">${e.state==='playing'?'Pause':'Play'}</button></div>${a.volume_level==null?'':`<input type="range" id="vol" min="0" max="100" value="${a.volume_level*100}" data-vol="${id}" aria-label="Volume">`}</div>`
+ if(d==='media_player')return`<div class="row"><div class="top"><div><b>${name(id)}</b><small>${tvSays(id)}</small></div><button id="p-${id}" data-power="${id}" ${tvAsk[id]?.wait?'disabled':''}>${tvOff(id)?'Turn On':'Turn Off'}</button></div>${a.volume_level==null||tvOff(id)?'':`<input type="range" id="vol" min="0" max="100" value="${a.volume_level*100}" data-vol="${id}" aria-label="Volume">`}</div>`
  const door=a.device_class==='door';return`<div class="row top"><div><b>${name(id)}</b><small>${id==='binary_sensor.front_person'?(e.state==='on'?'Someone is there':'Nobody there'):door?(e.state==='on'?'Open':'Closed'):(e.state==='on'?'Movement now':'No movement')}</small></div>${LIVE?id==='binary_sensor.front_person'?'<button data-door>Open</button>':'':sw(id,e.state==='on','Simulate '+name(id))}</div>`}
 function draw(){const b=$('#body'),wx=S['weather.home'],top=b.scrollTop,left=b.querySelector('.days')?.scrollLeft||0,focus=document.activeElement?.id
  const typing=ui.setup&&b.contains(document.activeElement)&&document.activeElement.matches('select,input')
@@ -722,7 +727,7 @@ $('#panel').addEventListener('click',e=>{const t=e.target.closest('button');if(!
   else{let l=a.target_temp_low,h=a.target_temp_high;if(d.which==='target_temp_low')l=Math.min(to(l),h-3);else h=Math.max(to(h),l+3);callService('climate','set_temperature',{entity_id:d.of,target_temp_low:l,target_temp_high:h})}}
  if(d.lock){if(S[d.lock].state!=='locked')callService('lock','lock',{entity_id:d.lock});else if(arm===d.lock)callService('lock','unlock',{entity_id:d.lock});else ui.arm=d.lock}
  if(d.cover){if(S[d.cover].state!=='closed')callService('cover','close_cover',{entity_id:d.cover});else if(arm===d.cover)callService('cover','open_cover',{entity_id:d.cover});else ui.arm=d.cover}
- if(d.play)callService('media_player','media_play_pause',{entity_id:d.play})
+ if(d.power)tvPower(d.power)
  if(d.wx){Object.assign(S['weather.home'],{state:d.wx});Object.assign(S['weather.home'].attributes,{temperature:TEMP[d.wx],wind_speed:WX[d.wx][5]})}
  if('live'in d){ui.hour=hour();ui.live=!ui.live}
  if(d.scene)for(const id in LAMPS){if(gone(id))continue;const film=d.scene==='movie'&&(LIVE?net.movie?.[id]:id==='light.living'&&35),on=d.scene==='bright'||!!film;if(d.scene==='bright'&&(LIVE?net.skip?.includes(id):id==='light.hall'))continue;callService('light',on?'turn_on':'turn_off',{entity_id:id,brightness:film||220})}

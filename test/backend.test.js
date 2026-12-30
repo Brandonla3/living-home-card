@@ -31,3 +31,9 @@ test('places are kept, checked and can be put back', async () => { const { b, ms
 test('someone without rights gets a clear message', async () => { const { b, msgs } = setup({ denied: true }); await assert.rejects(b.api.place({ slot: 'light.b', at: [4, 5] }), /administrator/) })
 test('one broken calendar does not hide the rest', async () => { const { b } = setup({ conf: { calendars: { 'calendar.q': 'Q' } } }); assert.deepEqual(await b.api.calendar(1, 2), [{ id: 'calendar.q', name: 'Q', failed: true, events: [] }]) })
 test('combined lights', () => assert.equal(combine([light('a', 'off'), light('b', 'on', { brightness: 80 })]).attributes.brightness, 80))
+test('a TV can be turned on and off, and nothing extra is sent', async () => {
+  const { b, hass, calls } = setup({ conf: { slots: { 'media_player.living_tv': 'media_player.t' } } })
+  b.update({ ...hass, states: { ...hass.states, 'media_player.t': light('media_player.t', 'off') } })
+  for (const service of ['turn_on', 'turn_off']) await b.api.call({ slot: 'media_player.living_tv', service })
+  assert.deepEqual(calls.map(c => c.slice(0, 3)), [['media_player', 'turn_on', {}], ['media_player', 'turn_off', {}]])
+})

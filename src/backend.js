@@ -37,7 +37,7 @@ export function applyLayout(map, names, spots, layout) {
 const ACTIONS = {
   light: { toggle: [], turn_on: ['brightness', 'hs_color', 'color_temp_kelvin'], turn_off: [] }, switch: { toggle: [], turn_on: [], turn_off: [] }, fan: { toggle: [], turn_on: [], turn_off: [] },
   climate: { set_temperature: ['temperature', 'target_temp_low', 'target_temp_high'], set_hvac_mode: ['hvac_mode'] }, lock: { lock: [], unlock: [] }, cover: { open_cover: [], close_cover: [] },
-  media_player: { media_play_pause: [], volume_set: ['volume_level'] }
+  media_player: { turn_on: [], turn_off: [], media_play_pause: [], volume_set: ['volume_level'] }
 }
 const RANGE = { brightness: [1, 255], color_temp_kelvin: [1500, 9000], temperature: [45, 90], target_temp_low: [45, 90], target_temp_high: [45, 90], volume_level: [0, 1] }
 const MOVABLE = /^(light\.|climate\.|media_player\.|binary_sensor\.front_person$)/
