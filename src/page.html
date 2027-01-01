@@ -449,8 +449,8 @@ function doing(r){const out=[],l=lightsIn(r).filter(x=>!dead(x)),n=l.filter(isOn
  for(const id of devsIn(r)){if(dead(id))continue;const s=S[id].state
   if(id==='media_player.living_tv')out.push(tvOn()?'TV on':'TV off')
   if(id==='binary_sensor.front_person'&&s==='on')out.push('Someone at the door')
-  if(id.startsWith('climate.')&&S[id].attributes.current_temperature!=null)out.push(S[id].attributes.current_temperature+'°')
-  if(id.startsWith('lock.'))out.push('Door '+s);if(id===garage())out.push('Garage '+garageIs(id));if(id.startsWith('fan.')&&s==='on')out.push('Fan on')}
+  if(id.startsWith('climate.')&&S[id].attributes.current_temperature!=null)out.push(esc(S[id].attributes.current_temperature)+'°')
+  if(id.startsWith('lock.'))out.push('Door '+esc(s));if(id===garage())out.push('Garage '+esc(garageIs(id)));if(id.startsWith('fan.')&&s==='on')out.push('Fan on')}
  return out}
 const glowOf=r=>{const l=lightsIn(r).filter(isOn).sort((a,b)=>(S[b].attributes.brightness||255)-(S[a].attributes.brightness||255))[0];return l?css(rgbOf(l)):''}
 const NAV=[['home','Home'],['rooms','Rooms'],['devices','Devices','bulb'],['cal','Calendar'],...(host.lists||!LIVE?[['lists','Lists']]:[]),...(LIVE?[]:[['sim','Weather','sky']])]
