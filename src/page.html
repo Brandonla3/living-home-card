@@ -130,8 +130,17 @@ body.lists #lists{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,
 body.lists #lists.one{display:flex;flex-direction:column;gap:8px}#lists.one #pick{display:flex;gap:6px}#pick button{flex:1;padding:10px 4px;font-size:15px}#pick [aria-pressed=true]{background:#26302e;color:var(--mint)}#lists.one section{flex:1;padding:12px 14px 0;border-radius:18px}#lists.one section:not(.on),#lists.one header{display:none}
 .edit footer .go{background:var(--mint);color:#0b1f18}
 @media(max-width:819px){body.lists #lists{left:8px;right:8px;top:112px;bottom:calc(var(--sheet) + 8px)}body.lists.slim #lists{bottom:44px}#lists.one section{padding:8px 10px 0}}
-.autos{display:grid;gap:10px;margin:6px 0 8px}.autos button{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;border-radius:18px;border:1px solid transparent}.autos i{width:26px;height:26px;border-radius:50%;background:var(--c);opacity:.55;flex:none}.autos b,.autos small{display:block}.autos b{font-weight:600}
-.autos [aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#131416)}.autos [aria-pressed=true] i{opacity:1;box-shadow:0 0 14px var(--c)}
+.frost{position:relative;isolation:isolate;display:grid;gap:12px;align-content:start;min-height:430px}
+.frost::before{content:"";position:absolute;z-index:-1;inset:-14px -16px 0;pointer-events:none;-webkit-mask:linear-gradient(#0000,#000 56px,#000 75%,#0000),linear-gradient(90deg,#0000,#000 40px,#000 calc(100% - 40px),#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 56px,#000 75%,#0000),linear-gradient(90deg,#0000,#000 40px,#000 calc(100% - 40px),#0000);mask-composite:intersect;background:radial-gradient(150px 120px at 18% 66px,color-mix(in srgb,var(--t) 46%,transparent),transparent),radial-gradient(170px 130px at 88% 190px,#8a4bd066,transparent),radial-gradient(160px 130px at 22% 300px,#35509a55,transparent)}
+.pane{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:22px;border:1px solid #ffffff1f;background:linear-gradient(145deg,#ffffff1a,#ffffff08 42%,#0000 80%),#101116a6;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 #ffffff26,0 12px 30px #0008}
+.pane>div,.pane>span{flex:1}.pane b,.pane small{display:block}.pane b{font-weight:600;overflow-wrap:anywhere}.pane small{color:#b4b7bd}
+.pane>i{width:30px;height:30px;border-radius:50%;background:var(--c);opacity:.6;flex:none;box-shadow:inset 0 1px 2px #fff6}
+.pane[aria-pressed=true]{border-color:color-mix(in srgb,var(--c) 75%,#fff)}.pane[aria-pressed=true]>i{opacity:1;box-shadow:0 0 18px var(--c)}
+.pane .tag{font-style:normal;flex:none;min-width:48px;text-align:center;padding:4px 12px;border-radius:14px;font-size:14px;font-weight:600;background:#ffffff14;color:#c3c6cb}.pane[aria-pressed=true] .tag{background:var(--ink);color:#16171a}
+.door{flex-wrap:wrap;padding:20px 18px;border-color:color-mix(in srgb,var(--t) 55%,transparent)}
+.door .sign{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:19px;color:#101216;background:var(--t);box-shadow:0 0 26px color-mix(in srgb,var(--t) 45%,transparent)}.door .sign svg{width:34px;height:34px}
+.door small{font-size:15px}.door b{font:500 34px/1.1 Outfit,system-ui,sans-serif;color:var(--t)}.door b.long{font-size:25px}.door button{flex:1 0 100%}
+.say{display:inline-flex;align-items:center;gap:7px;margin-top:5px;padding:3px 11px 3px 9px;border-radius:12px;font-weight:600;color:var(--s);background:color-mix(in srgb,var(--s) 17%,transparent)}.say::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .note{color:var(--soft);font-size:14px;margin-top:14px}
 .status{display:flex;align-items:center;gap:10px;color:#c3c6cb;margin-bottom:16px}.status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint);flex:none}.status.off::before{background:var(--accent)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
@@ -441,6 +450,7 @@ const I=Object.fromEntries(Object.entries({lists:'<path d="M10 6.500h10M10 12h10
 const dead=id=>['unavailable','unknown'].includes(S[id].state),isOn=id=>S[id].state==='on',tvOn=()=>['playing','on','paused'].includes(S['media_player.living_tv'].state)
 // The garage door: the opener if there is one, otherwise a sensor that only says open or closed.
 const garage=()=>['cover.garage','binary_sensor.garage_door'].find(id=>!gone(id)),garageIs=id=>dead(id)?'not responding':id.startsWith('cover.')?S[id].state:isOn(id)?'open':'closed'
+const garageTint=id=>dead(id)?'#a3a7ae':{closed:'var(--mint)',opening:'var(--glow)',closing:'var(--glow)'}[garageIs(id)]||'#ff7a68'
 const lightsIn=r=>r.ents.filter(x=>x.startsWith('light.')&&!gone(x)),devsIn=r=>r.ents.filter(x=>!gone(x))
 const pct=id=>isOn(id)?Math.round((S[id].attributes.brightness||255)/2.55)+'%':'Off'
 // What a room is doing, in a few words
@@ -470,18 +480,19 @@ function chrome(){document.body.classList.toggle('moving',!!ui.moving);sidePanel
  if(!gone('climate.home')){const id='climate.home',x=dead(id)?'':acting(id);add('dial',x==='heating'?'#ff9a4d':x==='cooling'?'var(--blue)':'var(--soft)',dead(id)?'Nest offline':S[id].state==='off'?'Heat off':`${S[id].attributes.current_temperature??'–'}°${x==='heating'||x==='cooling'?' '+x:''}`,'nest')}
  if(!gone('media_player.living_tv'))add('tv',tvOn()?'var(--blue)':'var(--soft)',tvOn()?'TV on':'TV off',at('media_player.living_tv'))
  if(!gone('lock.front_door'))add('lock',S['lock.front_door'].state==='locked'?'var(--mint)':'#ef6a5a',cap1(S['lock.front_door'].state),at('lock.front_door'))
- const g=garage();if(g)add('garage',dead(g)?'var(--soft)':garageIs(g)==='closed'?'var(--mint)':'#ef6a5a',dead(g)?'Garage offline':'Garage '+esc(garageIs(g)),'autos')
+ const g=garage();if(g)add('garage',garageTint(g),dead(g)?'Garage offline':'Garage '+esc(garageIs(g)),'autos')
  const h=c.join('');if(chrome.h!==h)$('#chips').innerHTML=chrome.h=h}
 const card=(icon,tint,title,text,to)=>`<button class="card" style="--t:${tint}" data-${to}><span>${I[icon]}</span>${I.go}<b>${title}</b><small>${text}</small></button>`
 // Automations: tap to set a light a certain way, tap again to turn it off. Bulbs report colors loosely, so a close hue counts.
 const hueOf=([r,g,b])=>{const m=Math.max(r,g,b),d=m-Math.min(r,g,b);return d<m*.15?null:((m===r?(g-b)/d:m===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360}
 const active=b=>{if(!isOn(b.slot))return false;const h=hueOf(rgbOf(b.slot)),x=h==null?180:Math.abs(h-b.color[0]);return Math.min(x,360-x)<35}
 const autos=()=>net.buttons.map((b,i)=>[b,i]).filter(([b])=>!gone(b.slot))
-const autoView=()=>{const l=autos(),g=garage();return`<div class="head"><h2>Automations</h2><button data-tab="home">Back</button></div>${l.length?`<div class="autos">${l.map(([b,i])=>{const on=active(b),c=css(hsRgb(...b.color));return`<button id="auto-${i}" data-auto="${i}" aria-pressed="${on}" style="--c:${c}" ${dead(b.slot)?'disabled':''}><i></i><span><b>${esc(b.name)}</b><small>${dead(b.slot)?'Light not responding':on?'On, tap to turn off':'Tap to turn on'}</small></span></button>`}).join('')}</div>`:''}${g?'<h3>Garage</h3>'+row(g):''}`}
+const garagePane=id=>{const t=cap1(garageIs(id));return`<div class="pane door"><span class="sign">${I.garage}</span><div><small>${name(id)}</small><b${t.length>8?' class="long"':''}>${t}</b></div>${id.startsWith('cover.')&&!dead(id)?coverButton(id):''}</div>`}
+const autoView=()=>{const g=garage();return`<div class="head"><h2>Automations</h2><button data-tab="home">Back</button></div><div class="frost" style="--t:${g?garageTint(g):'#f08cc0'}">${g?garagePane(g):''}${autos().map(([b,i])=>{const off=dead(b.slot),on=!off&&active(b),c=css(hsRgb(...b.color));return`<button class="pane" id="auto-${i}" data-auto="${i}" aria-pressed="${on}" style="--c:${c}" ${off?'disabled':''}><i></i><span><b>${esc(b.name)}</b><small>${off?'Light not responding':on?'Tap to turn off':'Tap to turn on'}</small></span>${off?'':`<em class="tag">${on?'On':'Off'}</em>`}</button>`}).join('')}</div>`}
 // Takes a full line when it would otherwise leave a gap beside it.
-const autoCard=wide=>{const l=autos(),g=garage(),on=l.filter(([b])=>!dead(b.slot)&&active(b)).map(([b])=>esc(b.name)+' on'),is=g&&garageIs(g);if(!l.length&&!g)return''
- const text=[g&&`<span${is==='closed'||dead(g)?'':' class="few"'}>Garage door ${esc(is)}</span>`,...on].filter(Boolean).join('<br>')||'Nothing on'
- return`<button class="card${wide?' nest':''}" style="--t:#f08cc0" data-autos><span>${I[g?'garage':'tick']}</span><div><b>Automations</b><small>${text}</small></div>${I.go}</button>`}
+const autoCard=wide=>{const l=autos(),g=garage(),on=l.filter(([b])=>!dead(b.slot)&&active(b)).map(([b])=>esc(b.name)+' on');if(!l.length&&!g)return''
+ const text=(g?`<span class="say" style="--s:${garageTint(g)}">${dead(g)?'Garage not responding':'Garage '+esc(garageIs(g))}</span>`:'')+(on.length?`<small>${on.join('<br>')}</small>`:g?'':'<small>Nothing on</small>')
+ return`<button class="card${wide?' nest':''}" style="--t:#f08cc0" data-autos><span>${I[g?'garage':'tick']}</span><div><b>Automations</b>${text}</div>${I.go}</button>`}
 const battery=()=>{const id='sensor.front_battery',n=Math.round(S[id].state);return gone(id)||dead(id)||isNaN(n)?'':`<br><span${n<=20?' class="few"':''}>Battery ${n}%${n<=20?', charge soon':''}</span>`}
 function homeView(){const lit=ROOMS.filter(r=>lightsIn(r).some(isOn)),names=lit.map(r=>r.name.toLowerCase()),off=LIVE&&!net.online,person='binary_sensor.front_person',tv='media_player.living_tv'
  const line=off?'Home Assistant is offline':!gone(person)&&isOn(person)?'Someone is at the front door':lit.length?`Lights on in the ${names.length>2?names.length+' rooms':names.join(' and ')}`.replace('the '+names.length+' rooms',names.length+' rooms'):'All lights are off'
@@ -688,6 +699,7 @@ const tvAsk={},tvOff=id=>['off','standby'].includes(S[id].state)
 const tvSays=id=>{const q=tvAsk[id],e=S[id],a=e.attributes,off=tvOff(id);if(q&&off!==q.on){clearTimeout(q.t);delete tvAsk[id]}else if(q)return q.wait?`Turning ${q.on?'on':'off'}…`:`The TV did not turn ${q.on?'on':'off'}`
  return cap1(e.state)+(a.media_title||a.app_name?': '+esc(a.media_title||a.app_name):'')}
 function tvPower(id){if(tvAsk[id]?.wait)return;const on=tvOff(id);if(LIVE)tvAsk[id]={on,wait:true,t:setTimeout(()=>{if(tvAsk[id]){tvAsk[id].wait=false;redraw()}},30000)};callService('media_player',on?'turn_on':'turn_off',{entity_id:id})}
+function coverButton(id){const c=S[id].state==='closed';return`<button ${c&&!net.canOpen?'hidden':''} data-cover="${id}" class="${ui.arm===id||!c?'go':''}">${!c?'Close':ui.arm===id?'Tap again to open':'Open'}</button>`}
 function row(id){const e=S[id],a=e.attributes,d=id.split('.')[0]
  if(e.missing)return''
  if(['unavailable','unknown'].includes(e.state))return`<div class="row"><b>${name(id)}</b> <small>Not responding</small></div>`
@@ -696,7 +708,7 @@ function row(id){const e=S[id],a=e.attributes,d=id.split('.')[0]
  if(d==='fan')return`<div class="row top"><div><b>${name(id)}</b><small>${e.state==='on'?'Spinning':'Off'}</small></div>${sw(id,e.state==='on',name(id))}</div>`
  if(d==='climate')return nestCard(id)
  if(d==='lock'){const L=e.state==='locked';return`<div class="row top"><div><b>${name(id)}</b><small>${cap1(e.state)}</small></div><button ${L&&!net.canOpen?'hidden':''} data-lock="${id}" class="${ui.arm===id||!L?'go':''}">${!L?'Lock':ui.arm===id?'Tap again to unlock':'Unlock'}</button></div>`}
- if(d==='cover'){const c=e.state==='closed';return`<div class="row top"><div><b>${name(id)}</b><small>${cap1(e.state)}</small></div><button ${c&&!net.canOpen?'hidden':''} data-cover="${id}" class="${ui.arm===id||!c?'go':''}">${!c?'Close':ui.arm===id?'Tap again to open':'Open'}</button></div>`}
+ if(d==='cover')return`<div class="row top"><div><b>${name(id)}</b><small>${cap1(e.state)}</small></div>${coverButton(id)}</div>`
  if(d==='media_player')return`<div class="row"><div class="top"><div><b>${name(id)}</b><small>${tvSays(id)}</small></div><button id="p-${id}" data-power="${id}" ${tvAsk[id]?.wait?'disabled':''}>${tvOff(id)?'Turn On':'Turn Off'}</button></div>${a.volume_level==null||tvOff(id)?'':`<input type="range" id="vol" min="0" max="100" value="${a.volume_level*100}" data-vol="${id}" aria-label="Volume">`}</div>`
  const door=['door','garage_door'].includes(a.device_class)||id==='binary_sensor.garage_door';return`<div class="row top"><div><b>${name(id)}</b><small>${id==='binary_sensor.front_person'?(e.state==='on'?'Someone is there':'Nobody there'):door?(e.state==='on'?'Open':'Closed'):(e.state==='on'?'Movement now':'No movement')}</small></div>${LIVE?id==='binary_sensor.front_person'?'<button data-door>Open</button>':'':sw(id,e.state==='on','Simulate '+name(id))}</div>`}
 function draw(){const b=$('#body'),wx=S['weather.home'],top=b.scrollTop,left=b.querySelector('.days')?.scrollLeft||0,focus=document.activeElement?.id
