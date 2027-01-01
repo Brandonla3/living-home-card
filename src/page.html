@@ -132,15 +132,14 @@ body.lists #lists.one{display:flex;flex-direction:column;gap:8px}#lists.one #pic
 @media(max-width:819px){body.lists #lists{left:8px;right:8px;top:112px;bottom:calc(var(--sheet) + 8px)}body.lists.slim #lists{bottom:44px}#lists.one section{padding:8px 10px 0}}
 .frost{position:relative;isolation:isolate;display:grid;gap:12px;align-content:start;min-height:430px}
 .frost::before{content:"";position:absolute;z-index:-1;inset:-14px -16px 0;pointer-events:none;-webkit-mask:linear-gradient(#0000,#000 56px,#000 75%,#0000),linear-gradient(90deg,#0000,#000 40px,#000 calc(100% - 40px),#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 56px,#000 75%,#0000),linear-gradient(90deg,#0000,#000 40px,#000 calc(100% - 40px),#0000);mask-composite:intersect;background:radial-gradient(150px 120px at 18% 66px,color-mix(in srgb,var(--t) 46%,transparent),transparent),radial-gradient(170px 130px at 88% 190px,#8a4bd066,transparent),radial-gradient(160px 130px at 22% 300px,#35509a55,transparent)}
-.pane{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:22px;border:1px solid #ffffff1f;background:linear-gradient(145deg,#ffffff1a,#ffffff08 42%,#0000 80%),#101116a6;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 1px 0 #ffffff26,0 12px 30px #0008}
+.pane{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:76px;padding:16px;border-radius:22px;background:linear-gradient(145deg,#ffffff1a,#ffffff08 42%,#0000 80%),#101116a6;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 12px 30px #0008}
 .pane>div,.pane>span{flex:1}.pane b,.pane small{display:block}.pane b{font-weight:600;overflow-wrap:anywhere}.pane small{color:#b4b7bd}
 .pane>i{width:30px;height:30px;border-radius:50%;background:var(--c);opacity:.6;flex:none;box-shadow:inset 0 1px 2px #fff6}
-.pane[aria-pressed=true]{border-color:color-mix(in srgb,var(--c) 75%,#fff)}.pane[aria-pressed=true]>i{opacity:1;box-shadow:0 0 18px var(--c)}
+.pane[aria-pressed=true]>i{opacity:1;box-shadow:0 0 18px var(--c)}
 .pane .tag{font-style:normal;flex:none;min-width:48px;text-align:center;padding:4px 12px;border-radius:14px;font-size:14px;font-weight:600;background:#ffffff14;color:#c3c6cb}.pane[aria-pressed=true] .tag{background:var(--ink);color:#16171a}
-.door{flex-wrap:wrap;padding:20px 18px;border-color:color-mix(in srgb,var(--t) 55%,transparent)}
-.door .sign{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:19px;color:#101216;background:var(--t);box-shadow:0 0 26px color-mix(in srgb,var(--t) 45%,transparent)}.door .sign svg{width:34px;height:34px}
-.door small{font-size:15px}.door b{font:500 34px/1.1 Outfit,system-ui,sans-serif;color:var(--t)}.door b.long{font-size:25px}.door button{flex:1 0 100%}
-.say{display:inline-flex;align-items:center;gap:7px;margin-top:5px;padding:3px 11px 3px 9px;border-radius:12px;font-weight:600;color:var(--s);background:color-mix(in srgb,var(--s) 17%,transparent)}.say::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.door .sign{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;color:#101216;background:var(--t)}.door .sign svg{width:19px;height:19px}
+.door b{font-size:18px;line-height:22px;color:var(--t)}.door button{flex:none}
+.say{display:block;font-size:14px;font-weight:600;color:var(--s)}
 .note{color:var(--soft);font-size:14px;margin-top:14px}
 .status{display:flex;align-items:center;gap:10px;color:#c3c6cb;margin-bottom:16px}.status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint);flex:none}.status.off::before{background:var(--accent)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
@@ -487,11 +486,11 @@ const card=(icon,tint,title,text,to)=>`<button class="card" style="--t:${tint}" 
 const hueOf=([r,g,b])=>{const m=Math.max(r,g,b),d=m-Math.min(r,g,b);return d<m*.15?null:((m===r?(g-b)/d:m===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360}
 const active=b=>{if(!isOn(b.slot))return false;const h=hueOf(rgbOf(b.slot)),x=h==null?180:Math.abs(h-b.color[0]);return Math.min(x,360-x)<35}
 const autos=()=>net.buttons.map((b,i)=>[b,i]).filter(([b])=>!gone(b.slot))
-const garagePane=id=>{const t=cap1(garageIs(id));return`<div class="pane door"><span class="sign">${I.garage}</span><div><small>${name(id)}</small><b${t.length>8?' class="long"':''}>${t}</b></div>${id.startsWith('cover.')&&!dead(id)?coverButton(id):''}</div>`}
+const garagePane=id=>{return`<div class="pane door"><span class="sign">${I.garage}</span><div><small>${name(id)}</small><b>${cap1(garageIs(id))}</b></div>${id.startsWith('cover.')&&!dead(id)?coverButton(id):''}</div>`}
 const autoView=()=>{const g=garage();return`<div class="head"><h2>Automations</h2><button data-tab="home">Back</button></div><div class="frost" style="--t:${g?garageTint(g):'#f08cc0'}">${g?garagePane(g):''}${autos().map(([b,i])=>{const off=dead(b.slot),on=!off&&active(b),c=css(hsRgb(...b.color));return`<button class="pane" id="auto-${i}" data-auto="${i}" aria-pressed="${on}" style="--c:${c}" ${off?'disabled':''}><i></i><span><b>${esc(b.name)}</b><small>${off?'Light not responding':on?'Tap to turn off':'Tap to turn on'}</small></span>${off?'':`<em class="tag">${on?'On':'Off'}</em>`}</button>`}).join('')}</div>`}
 // Takes a full line when it would otherwise leave a gap beside it.
-const autoCard=wide=>{const l=autos(),g=garage(),on=l.filter(([b])=>!dead(b.slot)&&active(b)).map(([b])=>esc(b.name)+' on');if(!l.length&&!g)return''
- const text=(g?`<span class="say" style="--s:${garageTint(g)}">${dead(g)?'Garage not responding':'Garage '+esc(garageIs(g))}</span>`:'')+(on.length?`<small>${on.join('<br>')}</small>`:g?'':'<small>Nothing on</small>')
+const autoCard=wide=>{const n=autos().length,g=garage();if(!n&&!g)return''
+ const text=g?`<span class="say" style="--s:${garageTint(g)}">${dead(g)?'Garage not responding':'Garage '+esc(garageIs(g))}</span>`:`<small>${n===1?'1 automation':n+' automations'}</small>`
  return`<button class="card${wide?' nest':''}" style="--t:#f08cc0" data-autos><span>${I[g?'garage':'tick']}</span><div><b>Automations</b>${text}</div>${I.go}</button>`}
 const battery=()=>{const id='sensor.front_battery',n=Math.round(S[id].state);return gone(id)||dead(id)||isNaN(n)?'':`<br><span${n<=20?' class="few"':''}>Battery ${n}%${n<=20?', charge soon':''}</span>`}
 function homeView(){const lit=ROOMS.filter(r=>lightsIn(r).some(isOn)),names=lit.map(r=>r.name.toLowerCase()),off=LIVE&&!net.online,person='binary_sensor.front_person',tv='media_player.living_tv'
