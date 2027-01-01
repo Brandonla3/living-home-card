@@ -45,7 +45,7 @@ Everything about your home goes in the card's own settings, which stay in your H
 | `house` | Rooms, walls, furniture and yard. `src/sample.js` shows the format. |
 | `house.dogs` | Optional. Dogs that wander the house: colors, size, ears and fluff for each one. `kind: cat` makes a cat, `rooms` lists the only rooms it stops in, and `lazy` makes it rest longer. They keep out of the garage, and in low power they rest and change places every hour. `src/dogs.js` lists the choices. |
 | `house.naps` | Optional. Couches and beds the dogs may sleep on, each as `[x, z, height in meters, direction in degrees]`. |
-| `slots` | Which of your devices fills each spot, such as `light.kitchen_1` |
+| `slots` | Which of your devices fills each spot, such as `light.kitchen_1`. `binary_sensor.garage_door` shows whether the garage is open, and `cover.garage` takes its place once there is an opener |
 | `names`, `calendars` | What the screen calls things |
 | `movie`, `all_on_except`, `buttons` | How the scenes and one-tap buttons behave |
 | `lists` | Turns on the Lists page. `todo` and `shopping` are to-do list entities, `inventories` is `true` or a list of names in the order to show them, and `history_days` is how far back Done goes (90 if left out). Leave out any part you do not want. |

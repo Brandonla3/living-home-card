@@ -37,3 +37,10 @@ test('a TV can be turned on and off, and nothing extra is sent', async () => {
   for (const service of ['turn_on', 'turn_off']) await b.api.call({ slot: 'media_player.living_tv', service })
   assert.deepEqual(calls.map(c => c.slice(0, 3)), [['media_player', 'turn_on', {}], ['media_player', 'turn_off', {}]])
 })
+test('a garage door sensor is shown but can never be controlled', async () => {
+  const { b, hass, calls, msgs } = setup({ conf: { allow_unlock_and_open: true, slots: { 'binary_sensor.garage_door': 'binary_sensor.g' } } })
+  b.update({ ...hass, states: { ...hass.states, 'binary_sensor.g': light('binary_sensor.g', 'on', { device_class: 'door' }) } })
+  assert.deepEqual([msgs.at(-1).slot, msgs.at(-1).state], ['binary_sensor.garage_door', 'on'])
+  for (const service of ['toggle', 'open_cover', 'close_cover', 'turn_on']) await assert.rejects(b.api.call({ slot: 'binary_sensor.garage_door', service }), /not allowed/)
+  assert.equal(calls.length, 0)
+})
