@@ -148,7 +148,9 @@ body.lists #lists.one{display:flex;flex-direction:column;gap:8px}#lists.one #pic
 .pane .say{color:var(--k)}.pane .more{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.more input[type=range]{flex:1;width:auto;margin:0;accent-color:color-mix(in srgb,var(--k) 62%,#fff)}.more .pick{flex:1 0 100%}.more .pick input{width:100%}
 .dev button:not(.sw,.go,[data-swatch]){background:#0000004d}.long .chips button{background:#ffffff14}.dev>svg{width:17px;height:17px;color:#ffffff8c}
 .long .chips,.long .note{margin:8px 0 0}
-.long .pane>small{flex:none}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pane.slim{min-height:50px;padding:8px 16px;border-radius:18px}.slim b{font-weight:500;color:#ffffffb8}.door b{font-size:18px;line-height:22px;color:var(--t)}.door button{flex:none}
+.long .pane>small{flex:none}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pane.slim{min-height:50px;padding:8px 16px;border-radius:18px}.slim b{font-weight:500;color:#ffffffb8}.door b{font-size:18px;line-height:22px;color:var(--t)}
+.drop>svg{transform:rotate(90deg)}.drop[aria-expanded=true]>svg{transform:rotate(-90deg)}.rungs{display:grid;gap:12px}.rungs.fresh .pane{animation:rung .24s ease-out both;animation-delay:calc(var(--n)*40ms)}@keyframes rung{from{opacity:0;transform:translateY(-14px)}}
+.door button{flex:none}
 .say{display:block;font-size:14px;font-weight:600;color:var(--s)}
 .note{color:var(--soft);font-size:14px;margin-top:14px}
 .status{display:flex;align-items:center;gap:10px;color:#c3c6cb;margin-bottom:16px}.status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint);flex:none}.status.off::before{background:var(--accent)}
@@ -447,7 +449,7 @@ canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e
  if(l&&!gone(l.object.userData.light)){callService('light','toggle',{entity_id:l.object.userData.light});draw();return}
  const r=h.find(q=>q.object.userData.room);open(r?r.object.userData.room.id:null)})
 addEventListener('keydown',e=>{if(e.key==='Escape')open(null)})
-function open(id){if(id&&view.out){view.out=false;keepView()}ui.room=id;ui.moving=false;ui.peek=!!id;ui.setup=false;if(ui.tab==='sim')ui.tab='home';ui.arm=ui.color=null;draw();$('#body').scrollTop=0;go()}
+function open(id){if(id&&view.out){view.out=false;keepView()}ui.room=id;ui.rungs=false;ui.moving=false;ui.peek=!!id;ui.setup=false;if(ui.tab==='sim')ui.tab='home';ui.arm=ui.color=null;draw();$('#body').scrollTop=0;go()}
 
 /* ---------- 6. PANEL ---------- */
 const I=Object.fromEntries(Object.entries({lists:'<path d="M10 6.500h10M10 12h10M10 17.500h10M3.500 6.500 5 8l2.500-3M3.500 12 5 13.500l2.500-3M3.500 17.500 5 19l2.500-3"/>',tick:'<path d="M5 12.500 10 17l9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M4 11 12 4l8 7M6 9.5V20h4.5v-5.500h3V20H18V9.500"/>',cal:'<rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8.500 14h.01M12 14h.01M15.500 14h.01"/>',back:'<path d="M14.500 6l-6 6 6 6"/>',next:'<path d="M9.500 6l6 6-6 6"/>',rooms:'<path d="M6 11V7.500A2.500 2.500 0 0 1 8.500 5h7A2.500 2.500 0 0 1 18 7.500V11M3.500 12.500a2 2 0 0 1 4 0V14h9v-1.500a2 2 0 0 1 4 0V18h-17zM6 18v2M18 18v2"/>',bulb:'<path d="M9 17c0-2-3-3.500-3-7.200a6 6 0 0 1 12 0C18 13.500 15 15 15 17zM9.500 20h5"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.500h8"/>',bell:'<rect x="7.500" y="3" width="9" height="18" rx="4.500"/><circle cx="12" cy="15.500" r="2"/><path d="M12 7.500v.5"/>',tag:'<path d="M4 5h7l9 9-6.500 6.500L4.500 11.500z"/><path d="M8 9v.01"/>',out:'<path d="M2.500 12 12 5l9.500 7M5 10.500V19h14v-8.500M9 19v-5h6v5"/>',go:'<path d="M7 17 17 7M9 7h8v8"/>',slide:'<path d="M12 3v18M3 12h18M9.500 5.500 12 3l2.500 2.500M9.500 18.500 12 21l2.500-2.500M5.500 9.500 3 12l2.500 2.500M18.500 9.500 21 12l-2.500 2.500"/>',center:'<circle cx="12" cy="12" r="3"/><path d="M4 8.500V6a2 2 0 0 1 2-2h2.500M15.500 4H18a2 2 0 0 1 2 2v2.500M20 15.500V18a2 2 0 0 1-2 2h-2.500M8.500 20H6a2 2 0 0 1-2-2v-2.500"/>',leaf:'<path d="M5 19c0-9 5-14 15-14 0 10-5 14-11 14-2 0-3-1-4-2zM5 19l8-8"/>',dial:'<circle cx="12" cy="12" r="8"/><path d="M12 12l3.500-3.500"/>',sky:'<path d="M7 18a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600 1.300A3.400 3.400 0 0 1 17 18z"/>',lock:'<rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',play:'<path d="M8 5.500v13l10.500-6.500z"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',big:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',fan:'<circle cx="12" cy="12" r="1.800"/><path d="M12 10.200C9 8 9.500 3.500 12.500 3.500s3 4-.500 6.700M13.600 13c3.400-1.500 7 1.300 5.500 3.900s-5 .6-5.500-3.900M10.400 13c-.4 3.700-4.600 5.400-6.100 2.800s2-4.900 6.100-2.800"/>',move:'<circle cx="12" cy="12" r="2"/><path d="M8 16a5.600 5.600 0 0 1 0-8M16 8a5.600 5.600 0 0 1 0 8M5 19a9.900 9.900 0 0 1 0-14M19 5a9.900 9.900 0 0 1 0 14"/>',grid:'<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/>',garage:'<path d="M3.500 20V9L12 4l8.500 5v11M7 20v-8h10v8M7 16h10"/>'}).map(([k,v])=>[k,`<svg viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]))
@@ -708,13 +710,22 @@ const tvSays=id=>{const q=tvAsk[id],e=S[id],a=e.attributes,off=tvOff(id);if(q&&o
  return cap1(e.state)+(a.media_title||a.app_name?': '+esc(a.media_title||a.app_name):'')}
 function tvPower(id){if(tvAsk[id]?.wait)return;const on=tvOff(id);if(LIVE)tvAsk[id]={on,wait:true,t:setTimeout(()=>{if(tvAsk[id]){tvAsk[id].wait=false;redraw()}},30000)};callService('media_player',on?'turn_on':'turn_off',{entity_id:id})}
 function coverButton(id){const c=S[id].state==='closed';return`<button ${c&&!net.canOpen?'hidden':''} data-cover="${id}" class="${ui.arm===id||!c?'go':''}">${!c?'Close':ui.arm===id?'Tap again to open':'Open'}</button>`}
+// Light controls, for one bulb ("light.kitchen_1") or for every bulb in a room at once ("all.kitchen")
+const isAll=id=>id.startsWith('all.'),inAll=id=>lightsIn(ROOMS.find(r=>r.id===id.slice(4))),bulbs=id=>isAll(id)?inAll(id).filter(x=>!dead(x)):[id]
+function lamp(id){const l=bulbs(id),up=l.filter(isOn),on=up.length>0,level=none=>{const b=on?up:l;return Math.round(b.reduce((n,x)=>n+(S[x].attributes.brightness||none),0)/b.length)}
+ const lead=[...up].sort((a,b)=>(S[b].attributes.brightness||255)-(S[a].attributes.brightness||255))[0]||l[0],tint=css(rgbOf(lead)),label=isAll(id)?`All ${inAll(id).length} lights`:name(id)
+ const dims=!LIVE||l.some(x=>S[x].attributes.supported_color_modes?.some(m=>m!=='onoff')),color=l.some(canColor),power=dims?Math.round(level(255)/2.55)+'%':'On'
+ return{icon:I.bulb,tint,on,label,level:level(200),say:!on?'Off':!isAll(id)?power:(up.length===l.length?'All on':`${up.length} of ${l.length} on`)+(dims?', '+power:''),sayId:'b-'+id,act:sw(id,on,label)
+  ,color:color?`<button class="hue" id="c-${id}" data-color="${id}" style="--c:${tint}" aria-expanded="${ui.color===id}" aria-label="Color of ${label}">Color</button>`:''
+  ,slide:dims?`<input type="range" id="r-${id}" min="5" max="255" value="${level(200)}" data-bright="${id}" aria-label="${label} brightness">`:''
+  ,pick:ui.color===id&&color?`<div class="pick">${COLORS.map(([n,v],i)=>`<button id="s${i}-${id}" data-swatch="${v}" data-for="${id}" style="--c:${css(v[0]==='k'?whiteRgb(+v.slice(1)):hsRgb(...v.slice(1).split(',').map(Number)))}">${n}</button>`).join('')}<input class="rainbow" type="range" id="h-${id}" min="0" max="359" value="${Math.round(S[lead].attributes.hs_color?.[0]||0)}" data-hue="${id}" aria-label="${label} color"></div>`:''}}
+const paint=(id,v)=>{for(const x of bulbs(id))if(canColor(x))setColor(x,v)}
+// While a slider moves the page is not redrawn, so the chips it changes are brought up to date here
+function freshen(id){const s=document.getElementById('sw-'+id);if(!s||!bulbs(id).length)return;const v=lamp(id),p=s.closest('.pane'),el=k=>document.getElementById(k+id),r=el('r-');el('b-').textContent=v.say;s.setAttribute('aria-checked',v.on);el('c-')?.style.setProperty('--c',v.tint)
+ if(r&&r!==document.activeElement)r.value=v.level;if(p){p.classList.toggle('off',!v.on);p.style.setProperty('--c',v.tint);p.style.setProperty('--i',inkOn(v.tint))}}
 // What a device says and which controls it has. Drawn as a plain line (row) or as a glass chip (chip).
 function device(id){const e=S[id],a=e.attributes,d=id.split('.')[0],on=e.state==='on'
- if(d==='light'){const dims=!LIVE||a.supported_color_modes?.some(m=>m!=='onoff'),color=canColor(id)
-  return{icon:I.bulb,tint:css(rgbOf(id)),on,say:!on?'Off':dims?Math.round((a.brightness||255)/2.55)+'%':'On',sayId:'b-'+id,act:sw(id,on,name(id))
-   ,color:color?`<button class="hue" id="c-${id}" data-color="${id}" style="--c:${css(rgbOf(id))}" aria-expanded="${ui.color===id}" aria-label="Color of ${name(id)}">Color</button>`:''
-   ,slide:dims?`<input type="range" id="r-${id}" min="5" max="255" value="${a.brightness||200}" data-bright="${id}" aria-label="${name(id)} brightness">`:''
-   ,pick:ui.color===id&&color?`<div class="pick">${COLORS.map(([n,v],i)=>`<button id="s${i}-${id}" data-swatch="${v}" data-for="${id}" style="--c:${css(v[0]==='k'?whiteRgb(+v.slice(1)):hsRgb(...v.slice(1).split(',').map(Number)))}">${n}</button>`).join('')}<input class="rainbow" type="range" id="h-${id}" min="0" max="359" value="${Math.round(a.hs_color?.[0]||0)}" data-hue="${id}" aria-label="${name(id)} color"></div>`:''}}
+ if(d==='light')return lamp(id)
  if(d==='fan')return{icon:I.fan,tint:'var(--blue)',on,say:on?'Spinning':'Off',act:sw(id,on,name(id))}
  if(d==='lock'){const L=e.state==='locked';return{icon:I.lock,tint:L?'var(--mint)':'#ff7a68',on:true,tell:true,say:cap1(e.state),act:`<button ${L&&!net.canOpen?'hidden':''} data-lock="${id}" class="${ui.arm===id||!L?'go':''}">${!L?'Lock':ui.arm===id?'Tap again to unlock':'Unlock'}</button>`}}
  if(d==='cover')return{icon:I.garage,tint:garageTint(id),on:true,tell:true,say:cap1(e.state),act:coverButton(id)}
@@ -730,8 +741,14 @@ const inkOn=c=>{const m=c.match(/^rgb\((\d+),(\d+),(\d+)\)$/);return m&&m[1]*.3+
 function chip(id){if(S[id].missing)return''
  const heat=id.startsWith('climate.');if(dead(id))return`<div class="pane dev off"><span class="sign">${heat?I.dial:id.startsWith('light.')?I.bulb:device(id).icon}</span><div><b>${name(id)}</b><small>Not responding</small></div></div>`
  if(heat){const t=nestTint(id);return`<button class="pane dev${S[id].state==='off'?' off':''}" id="see-${id}" data-nest style="--c:${t}"><span class="sign">${I.dial}</span><span><b>${name(id)}</b><small>${nestSay(id)}</small></span>${I.go}</button>`}
- const v=device(id),more=(v.slide||'')+(v.color||'')+(v.pick||'')
- return`<div class="pane dev${v.on?'':' off'}" style="--c:${v.tint};--i:${inkOn(v.tint)}"><span class="sign">${v.icon}</span><div><b>${name(id)}</b><small${v.sayId?` id="${v.sayId}"`:''}${v.tell?' class="say"':''}>${v.say}</small></div>${v.act}${more?`<div class="more">${more}</div>`:''}</div>`}
+ return tile(device(id),name(id))}
+const tile=(v,label)=>{const more=(v.slide||'')+(v.color||'')+(v.pick||'')
+ return`<div class="pane dev${v.on?'':' off'}" style="--c:${v.tint};--i:${inkOn(v.tint)}"><span class="sign">${v.icon}</span><div><b>${label}</b><small${v.sayId?` id="${v.sayId}"`:''}${v.tell?' class="say"':''}>${v.say}</small></div>${v.act}${more?`<div class="more">${more}</div>`:''}</div>`}
+// A room with many lights: one chip for all of them, and the single ones in a drop-down below it
+function roomChips(r){const l=lightsIn(r);if(l.length<3)return r.ents.map(chip).join('');const all='all.'+r.id,n=l.filter(dead).length,fresh=ui.rungs==='fresh';if(fresh)ui.rungs=true
+ return(n<l.length?tile(lamp(all),`All ${l.length} lights`):`<div class="pane dev off"><span class="sign">${I.bulb}</span><div><b>All ${l.length} lights</b><small>Not responding</small></div></div>`)
+ +`<button class="pane dev off slim drop" id="rungs" data-rungs aria-expanded="${!!ui.rungs}"><span><b>Single lights</b></span>${n?`<small>${n} not responding</small>`:''}${I.next}</button>`
+ +(ui.rungs?`<div class="rungs${fresh?' fresh':''}">${l.map((id,i)=>chip(id).replace('style="',`style="--n:${i};`)).join('')}</div>`:'')+r.ents.filter(x=>!l.includes(x)).map(chip).join('')}
 function draw(){const b=$('#body'),wx=S['weather.home'],top=b.scrollTop,left=b.querySelector('.days')?.scrollLeft||0,focus=document.activeElement?.id
  const typing=ui.setup&&b.contains(document.activeElement)&&document.activeElement.matches('select,input')
  const editing=ui.tab==='lists'&&!ui.room&&li.pick?li.pick.key:'';if(typing||editing&&b.dataset.edit===editing);else if(ui.moving)b.innerHTML=moveView()
@@ -740,7 +757,7 @@ function draw(){const b=$('#body'),wx=S['weather.home'],top=b.scrollTop,left=b.q
  <div class="row"><div class="top"><b>Time of day</b><button id="live" data-live aria-pressed="${ui.live}" class="${ui.live?'go':''}">Use real time</button></div><input type="range" id="hour" min="0" max="23.95" step=".05" value="${hour()}" aria-label="Time of day"></div>
  <div class="row top"><div><b>Severe weather alert</b><small>Shows a sample NWS banner</small></div>${sw('alert',ui.alert,'Severe weather alert')}</div>
  <p class="note">Once connected, your weather entity and clock drive all of this and this tab goes away.</p>`
- else if(ui.room){const r=ROOMS.find(q=>q.id===ui.room);b.innerHTML=`<div class="head"><div><h2>${r.name}</h2><small>${rt(r)}</small></div><button data-back>Back</button></div><div class="frost long">${r.ents.map(chip).join('')||'<p class="note">No devices are set up for this room yet.</p>'}${r.ents.some(q=>q.startsWith('light')&&!gone(q))?'<p class="note">You can also tap a lamp in the 3D room.</p>'+(LIVE?'<div class="chips"><button data-setup="on">Set up bulbs</button></div>':''):''}</div>`}
+ else if(ui.room){const r=ROOMS.find(q=>q.id===ui.room);b.innerHTML=`<div class="head"><div><h2>${r.name}</h2><small>${rt(r)}</small></div><button data-back>Back</button></div><div class="frost long">${roomChips(r)||'<p class="note">No devices are set up for this room yet.</p>'}${r.ents.some(q=>q.startsWith('light')&&!gone(q))?'<p class="note">You can also tap a lamp in the 3D room.</p>'+(LIVE?'<div class="chips"><button data-setup="on">Set up bulbs</button></div>':''):''}</div>`}
  else b.innerHTML=ui.tab==='rooms'?roomsView():ui.tab==='devices'?devicesView():ui.tab==='door'?doorView():ui.tab==='nest'?nestView():ui.tab==='autos'?autoView():ui.tab==='cal'?calPanel():ui.tab==='lists'?listPanel():homeView()
  b.dataset.edit=editing;b.scrollTop=top;if(left&&b.querySelector('.days'))b.querySelector('.days').scrollLeft=left;if(focus)document.getElementById(focus)?.focus({preventScroll:true})
  thumbs();readRing();if(LIVE)readAlert();$('#alert').hidden=!ui.alert||(!!ui.room&&innerWidth<820);hud();chrome();labels();wake()
@@ -766,10 +783,12 @@ $('#panel').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  if(d.day){day=d.day;past=null;draw();loadDoor();return}
  if(d.clip){const c=Array.isArray(past)&&past.find(x=>x.id===d.clip);if(c)watch(c);return}
  if(d.color)ui.color=ui.color===d.color?null:d.color
- if(d.swatch)setColor(d.for,d.swatch)
+ if('rungs'in d){ui.rungs=ui.rungs?false:'fresh';if(!ui.rungs&&ui.color&&!isAll(ui.color))ui.color=null}
+ if(d.swatch)paint(d.for,d.swatch)
  if('back'in d)return open(null)
  if(d.room)return open(d.room)
  if(d.toggle==='alert')ui.alert=!ui.alert
+ else if(d.toggle&&isAll(d.toggle)){const l=bulbs(d.toggle),on=l.some(isOn);for(const x of l)callService('light',on?'turn_off':'turn_on',{entity_id:x})} // any light on: all off
  else if(d.toggle)callService(d.toggle.split('.')[0],'toggle',{entity_id:d.toggle})
  if(d.temp){const a=S[d.of].attributes,lo=a.min_temp??50,hi=a.max_temp??90,to=v=>Math.min(hi,Math.max(lo,v+ +d.temp));if(d.which==='temperature')callService('climate','set_temperature',{entity_id:d.of,temperature:to(a.temperature)})
   else{let l=a.target_temp_low,h=a.target_temp_high;if(d.which==='target_temp_low')l=Math.min(to(l),h-3);else h=Math.max(to(h),l+3);callService('climate','set_temperature',{entity_id:d.of,target_temp_low:l,target_temp_high:h})}}
@@ -782,8 +801,9 @@ $('#panel').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  if(d.scene==='night'){callService('lock','lock',{entity_id:'lock.front_door'});callService('cover','close_cover',{entity_id:'cover.garage'});if(S['media_player.living_tv'].state==='playing')callService('media_player','media_play_pause',{entity_id:'media_player.living_tv'})}
  draw()})
 $('#panel').addEventListener('input',e=>{const t=e.target,d=t.dataset
- if(d.bright){callService('light','turn_on',{entity_id:d.bright,brightness:+t.value});document.getElementById('b-'+d.bright).textContent=Math.round(t.value/2.55)+'%';document.getElementById('sw-'+d.bright).setAttribute('aria-checked',true);t.closest('.pane')?.classList.remove('off')}
- if(d.hue){setColor(d.hue,`h${t.value},100`);document.getElementById('c-'+d.hue).style.setProperty('--c',css(rgbOf(d.hue)));document.getElementById('sw-'+d.hue).setAttribute('aria-checked',true);const p=t.closest('.pane');if(p){p.classList.remove('off');p.style.setProperty('--c',css(rgbOf(d.hue)));p.style.setProperty('--i',inkOn(css(rgbOf(d.hue))))}}
+ if(d.bright)for(const x of bulbs(d.bright))callService('light','turn_on',{entity_id:x,brightness:+t.value})
+ if(d.hue)paint(d.hue,`h${t.value},100`)
+ if(d.bright||d.hue)for(const x of[...bulbs(d.bright||d.hue),'all.'+ui.room])freshen(x)
  if(d.vol)callService('media_player','volume_set',{entity_id:d.vol,volume_level:t.value/100})
  if(t.id==='hour'){ui.live=false;ui.hour=+t.value;$('#live').className='';$('#live').setAttribute('aria-pressed',false);hud()}})
 $('#panel').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!d.move&&!d.name)return;t.blur();(d.move?setup('move',{slot:d.move,to:t.value}):setup('name',{slot:d.name,name:t.value})).then(redraw)})
